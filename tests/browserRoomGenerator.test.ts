@@ -27,6 +27,7 @@ const settings: AppSettings = {
   allowGore: false,
   noFlashingLights: false,
   noLowLight: false,
+  modelQuality: 'high',
 };
 
 function context(index: number): GenerationContext {

@@ -51,6 +51,7 @@ describe('settings persistence', () => {
       allowGore: false,
       noFlashingLights: true,
       noLowLight: true,
+      modelQuality: 'high',
     };
 
     saveSettings(value);
@@ -99,6 +100,7 @@ describe('settings persistence', () => {
       allowGore: false,
       noFlashingLights: false,
       noLowLight: false,
+      modelQuality: 'high',
     };
 
     saveSettings(explicit);
@@ -136,6 +138,7 @@ describe('settings persistence', () => {
       allowGore: false,
       noFlashingLights: false,
       noLowLight: false,
+      modelQuality: 'high',
     })).not.toThrow();
   });
 });

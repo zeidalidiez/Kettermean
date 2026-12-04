@@ -11,6 +11,8 @@ const still: InputFrame = {
   sprint: false,
   jump: false,
   pausePressed: false,
+  nextDreamPressed: false,
+  flashlightPressed: false,
 };
 
 const floor: ColliderBox = {

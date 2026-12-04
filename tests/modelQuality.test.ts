@@ -52,7 +52,7 @@ describe('quality-scaled model geometry', () => {
     const lowAttributes = geometryForShape('sphere').attributes;
     setModelQuality('ultra');
     const ultraAttributes = geometryForShape('sphere').attributes;
-    expect(ultraAttributes.position.count).toBeGreaterThan(lowAttributes.position.count);
+    expect(ultraAttributes.position?.count).toBeGreaterThan(lowAttributes.position?.count ?? 0);
   });
 
   it('builds models at the active quality without throwing', () => {

@@ -38,7 +38,7 @@ class FakeWorker {
 describe('browser worker client', () => {
   it('resolves a generate result and clears its timeout timer', async () => {
     const worker = new FakeWorker();
-    const client = createBrowserWorkerClient(worker, 60_000);
+    const client = createBrowserWorkerClient(worker as unknown as Worker, 60_000);
 
     const promise = client.generate({ messages: [] });
     const message = worker.lastPosted();
@@ -53,7 +53,7 @@ describe('browser worker client', () => {
     vi.useFakeTimers();
     try {
       const worker = new FakeWorker();
-      const client = createBrowserWorkerClient(worker, 500);
+      const client = createBrowserWorkerClient(worker as unknown as Worker, 500);
 
     const promise = client.generate({ messages: [] });
     void worker.lastPosted();
@@ -70,7 +70,7 @@ describe('browser worker client', () => {
 
   it('never times out model loads, even with a timeout configured', async () => {
     const worker = new FakeWorker();
-    const client = createBrowserWorkerClient(worker, 500);
+    const client = createBrowserWorkerClient(worker as unknown as Worker, 500);
 
     const promise = client.load('model-a');
     const message = worker.lastPosted();
