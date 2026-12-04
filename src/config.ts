@@ -4,6 +4,9 @@ export const STORAGE_KEYS = {
   roomCache: 'kettermean.roomCache.v28',
 } as const;
 
+/** Schema prefix for entries inside the room-cache bucket. Older prefixes are ignored. */
+export const ROOM_CACHE_ENTRY_PREFIX = 'v30|';
+
 export const DEFAULT_OPENAI_BASE = 'https://api.openai.com/v1';
 export const DEFAULT_OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
 export const DEFAULT_ANTHROPIC_BASE = 'https://api.anthropic.com';

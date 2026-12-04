@@ -15,6 +15,7 @@ const settings: AppSettings = {
   allowGore: false,
   noFlashingLights: false,
   noLowLight: false,
+  modelQuality: 'high',
 };
 
 function context(seed: string): GenerationContext {
@@ -175,6 +176,30 @@ describe('RoomGenerator cost controls', () => {
     expect(local.getItem('kettermean.roomCache.v26')).toBeNull();
     expect(local.getItem(STORAGE_KEYS.roomCache)).toBe('{}');
     expect(local.getItem('another-app')).toBe('keep-me');
+  });
+
+  it('ignores room-cache entries whose keys use an older schema prefix', () => {
+    const local = memoryStorage({
+      [STORAGE_KEYS.roomCache]: JSON.stringify({
+        'v30|kept': {
+          spec: { seed: 'kept-seed', title: 'Kept room' },
+          savedAt: 10,
+        },
+        'v12|stale': {
+          spec: { seed: 'stale-seed', title: 'Stale room' },
+          savedAt: 11,
+        },
+      }),
+    });
+    vi.stubGlobal('localStorage', local);
+
+    const generator = new RoomGenerator({ ...settings, provider: 'offline', apiKey: '' });
+    generator.getOrOffline(context('fresh-after-upgrade'));
+
+    const stored = JSON.parse(local.getItem(STORAGE_KEYS.roomCache) ?? '{}') as Record<string, { spec?: { title?: string } }>;
+    expect(Object.keys(stored).some((key) => key.startsWith('v12|'))).toBe(false);
+    expect(stored['v30|kept']?.spec?.title).toBe('Kept room');
+    expect(Object.keys(stored).some((key) => key.startsWith('v30|') && key !== 'v30|kept')).toBe(true);
   });
 
   it('separates comfort-constrained cache entries and enforces settings locally', () => {

@@ -5,6 +5,7 @@ import {
   DEFAULT_OPENAI_BASE,
   DEFAULT_OPENROUTER_MODEL,
   LLM_BUDGET,
+  ROOM_CACHE_ENTRY_PREFIX,
   STORAGE_KEYS,
 } from '../config';
 import type { AiDepth, AppSettings, GenerationContext, RoomSpec } from '../types';
@@ -621,6 +622,7 @@ export class RoomGenerator {
         .sort((a, b) => b[1].savedAt - a[1].savedAt)
         .slice(0, LLM_BUDGET.cacheLimit);
       for (const [key, entry] of entries) {
+        if (!key.startsWith(ROOM_CACHE_ENTRY_PREFIX)) continue;
         if (entry?.spec?.seed) this.memory.set(key, entry.spec);
       }
     } catch {
@@ -716,7 +718,7 @@ function withSettingsConstraints(
 function cacheKey(ctx: GenerationContext, settings: AppSettings): string {
   const base = settings.baseUrl.trim().replace(/\/$/, '').toLowerCase();
   const model = settings.model.trim() || 'default';
-  return `v30|${settings.provider}|${base}|${model}|${settings.aiDepth}|${settings.modelQuality}|${ctx.seed}|g=${ctx.allowGore ? 1 : 0}|f=${ctx.noFlashingLights ? 1 : 0}|l=${ctx.noLowLight ? 1 : 0}`;
+  return `${ROOM_CACHE_ENTRY_PREFIX}${settings.provider}|${base}|${model}|${settings.aiDepth}|${settings.modelQuality}|${ctx.seed}|g=${ctx.allowGore ? 1 : 0}|f=${ctx.noFlashingLights ? 1 : 0}|l=${ctx.noLowLight ? 1 : 0}`;
 }
 
 function buildPrompt(ctx: GenerationContext, depth: AiDepth): { system: string; user: string } {
