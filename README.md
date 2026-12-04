@@ -63,7 +63,7 @@ The active room is always entered immediately. Kettermean never holds a fade or 
 2. While the player explores, the selected provider may steer exactly the next room.
 3. In procedural-only mode, **R** (gamepad Y or touch **Next**) advances immediately. In an AI mode, the control displays **forming** until the prefetched room is validated and **ready** when it can be entered.
 4. A late provider result is cached for its seed; it never replaces a room underneath the player.
-5. If the provider fails, **R** retries the same planned room and **O** explicitly enters its procedural version. Kettermean never labels that escape room as AI-authored.
+5. If the provider fails, **R** retries the same planned room and **O** or the gamepad left bumper explicitly enters its procedural version. Kettermean never labels that escape room as AI-authored.
 
 Cloud models can select semantic room direction including themes, mood, title, blurb, environment, architecture, scale, condition, visual treatment, preferred catalog assets, signs, inhabitants, dialogue, and a strange room rule. Small browser models begin with eight bounded steering values; Standard and Deep depth add tightly delimited language passes whose valid fields can replace procedural text. In every mode, the client owns coordinates, collision-safe placement, required geometry, safety validation, accessibility constraints, and performance budgets. Invalid individual fields are filled procedurally without discarding other usable AI direction.
 
@@ -90,7 +90,7 @@ The procedural catalog includes dense furniture arrangements, public-space fixtu
 | Procedural foundation | Every room remains complete and playable without a key, model download, or successful model response |
 | Global single flight | At most one generation runs at a time, even across different seeds |
 | Prefetch depth one | Only the exact next transition seed is warmed |
-| Explicit failure recovery | Provider failures do not advance silently; **R** retries the planned AI room and **O** deliberately uses its procedural version |
+| Explicit failure recovery | Provider failures do not advance silently; **R** retries the planned AI room and **O** or the gamepad left bumper deliberately uses its procedural version |
 | Provider-aware cache | Cache keys include the `v30` schema prefix, provider, base URL, model, AI depth, graphics quality, seed, and gore/comfort flags. They are stored under `kettermean.roomCache.v28`; entries with an older key prefix are ignored |
 | Request timeout | Cloud calls abort after 90 seconds |
 | Session circuit breaker | Repeated provider errors pause automatic calls; a deliberate retry can restart the selected provider |
@@ -112,7 +112,7 @@ WebLLM runs in a dedicated web worker so model loading and inference do not free
 - WebGPU requires HTTPS or `http://localhost`; a plain LAN-IP URL is not a secure context.
 - The first use downloads model weights and compiles GPU shaders. Later loads normally use the browser cache.
 - The default 360M model minimizes download, memory, and inference cost. Larger options may make more deliberate choices but require substantially more VRAM and can lose the GPU device on integrated hardware.
-- If a model attempt fails, press **R** to retry it or **O** to use one explicitly procedural room. A smaller model can also be selected from the menu for later runs.
+- If a model attempt fails, press **R** to retry it or **O** / the gamepad left bumper to use one explicitly procedural room. A smaller model can also be selected from the menu for later runs.
 - Tiny models receive a deterministic five-theme shortlist and answer with one `KMR` token plus eight digits for theme, mood, anomaly, shader, lighting, tint, density, and wireframe. Kettermean searches for that token inside surrounding junk, fills missing digits from the room seed, and limits the response to 40 tokens with repetition penalties.
 - Standard and Deep browser passes use seed-specific response markers for bounded titles, blurbs, signs, dialogue, and room rules. Literal examples, placeholders, and bad individual fields are rejected; accepted text is sanitized before it reaches the HUD. Older field records and JSON remain accepted during the protocol transition.
 
@@ -125,7 +125,7 @@ WebLLM runs in a dedicated web worker so model loading and inference do not free
 | Shift / gamepad B / touch Sprint | Sprint |
 | Space / gamepad A / touch Jump | Jump |
 | R / gamepad Y / touch Next | Enter the next ready dream, or retry after an AI failure |
-| O / recovery button | Explicitly use the planned procedural room after an AI failure |
+| O / gamepad Left bumper / recovery button | Explicitly use the planned procedural room after an AI failure |
 | F / gamepad X / touch Light | Toggle flashlight |
 | Escape / gamepad Menu / touch pause | Pause. Escape, Resume, or gamepad Menu continues the dream |
 

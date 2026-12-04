@@ -38,6 +38,21 @@ export function gamepadMenuEdge(
 }
 
 /**
+ * Standard mapping button 4, the left bumper. Face buttons and Menu are
+ * already assigned; this shoulder matches keyboard O.
+ */
+export const GAMEPAD_PROCEDURAL_ESCAPE_BUTTON = 4;
+
+/** Left bumper is edge-triggered so holding it cannot skip extra rooms. */
+export function gamepadProceduralEscapePressed(
+  buttons: ArrayLike<{ pressed?: boolean } | null | undefined> | undefined,
+  previouslyHeld: boolean,
+): { triggered: boolean; held: boolean } {
+  const pressed = Boolean(buttons?.[GAMEPAD_PROCEDURAL_ESCAPE_BUTTON]?.pressed);
+  return gamepadMenuEdge(pressed, previouslyHeld);
+}
+
+/**
  * Pointer Lock is desktop-only in several touch browsers, notably iPhone Safari.
  * A missing method must be treated as a supported input mode difference rather
  * than an exception after the game menu has already been hidden.
@@ -68,10 +83,12 @@ export class InputManager {
   private pausePressed = false;
   private nextDreamPressed = false;
   private flashlightPressed = false;
+  private proceduralEscapePressed = false;
   private touchSprint = false;
   private gamepadPauseHeld = false;
   private gamepadNextHeld = false;
   private gamepadFlashlightHeld = false;
+  private gamepadProceduralHeld = false;
   private gamepadJumpHeld = false;
   private enabled = false;
   private stickCleanups: Array<() => void> = [];
@@ -137,10 +154,12 @@ export class InputManager {
       this.pausePressed = false;
       this.nextDreamPressed = false;
       this.flashlightPressed = false;
+      this.proceduralEscapePressed = false;
       this.touchSprint = false;
       this.gamepadPauseHeld = false;
       this.gamepadNextHeld = false;
       this.gamepadFlashlightHeld = false;
+      this.gamepadProceduralHeld = false;
       this.sprintButton.classList.remove('is-active');
       this.resetStick('move');
       this.resetStick('look');
@@ -166,10 +185,28 @@ export class InputManager {
     return menu.triggered;
   }
 
+  /**
+   * Edge-triggered left bumper. Movement input is disabled while paused, so
+   * this stays available and can still choose the procedural room.
+   */
+  pollGamepadProceduralEscape(): boolean {
+    const pad = navigator.getGamepads?.()?.[0] ?? null;
+    if (!pad) {
+      this.gamepadProceduralHeld = false;
+      return false;
+    }
+    const escape = gamepadProceduralEscapePressed(pad.buttons, this.gamepadProceduralHeld);
+    this.gamepadProceduralHeld = escape.held;
+    return escape.triggered;
+  }
+
   /** Remember a Menu/Start hold so the press that opened pause does not also close it. */
   captureGamepadMenuHold(): void {
     const pad = navigator.getGamepads?.()?.[0] ?? null;
     this.gamepadPauseHeld = Boolean(pad?.buttons[9]?.pressed);
+    this.gamepadProceduralHeld = Boolean(
+      pad?.buttons[GAMEPAD_PROCEDURAL_ESCAPE_BUTTON]?.pressed,
+    );
   }
 
   requestPointerLock(): void {
@@ -232,10 +269,17 @@ export class InputManager {
         const gamepadFlashlight = Boolean(pad.buttons[2]?.pressed);
         if (gamepadFlashlight && !this.gamepadFlashlightHeld) this.flashlightPressed = true;
         this.gamepadFlashlightHeld = gamepadFlashlight;
+        const gamepadProcedural = gamepadProceduralEscapePressed(
+          pad.buttons,
+          this.gamepadProceduralHeld,
+        );
+        if (gamepadProcedural.triggered) this.proceduralEscapePressed = true;
+        this.gamepadProceduralHeld = gamepadProcedural.held;
       } else {
         this.gamepadPauseHeld = false;
         this.gamepadNextHeld = false;
         this.gamepadFlashlightHeld = false;
+        this.gamepadProceduralHeld = false;
         this.gamepadJumpHeld = false;
       }
 
@@ -257,6 +301,8 @@ export class InputManager {
     this.nextDreamPressed = false;
     const flashlightPressed = this.flashlightPressed;
     this.flashlightPressed = false;
+    const proceduralEscapePressed = this.proceduralEscapePressed;
+    this.proceduralEscapePressed = false;
 
     return {
       moveX,
@@ -268,6 +314,7 @@ export class InputManager {
       pausePressed,
       nextDreamPressed,
       flashlightPressed,
+      proceduralEscapePressed,
     };
   }
 
@@ -335,10 +382,12 @@ export class InputManager {
     this.pausePressed = false;
     this.nextDreamPressed = false;
     this.flashlightPressed = false;
+    this.proceduralEscapePressed = false;
     this.touchSprint = false;
     this.gamepadPauseHeld = false;
     this.gamepadNextHeld = false;
     this.gamepadFlashlightHeld = false;
+    this.gamepadProceduralHeld = false;
     this.gamepadJumpHeld = false;
     this.sprintButton.classList.remove('is-active');
     this.resetStick('move');

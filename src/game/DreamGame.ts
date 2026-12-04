@@ -499,6 +499,8 @@ export class DreamGame {
       const frame = this.input.sample(dt);
       if (frame.pausePressed) {
         this.pause();
+      } else if (frame.proceduralEscapePressed && this.nextDreamState === 'failed') {
+        this.useProceduralEscape();
       } else if (frame.nextDreamPressed) {
         void this.advanceDream();
       } else {
@@ -520,7 +522,11 @@ export class DreamGame {
   private startPauseMenuPoll(): void {
     this.stopPauseMenuPoll();
     this.pauseMenuPoll = window.setInterval(() => {
-      if (this.state === 'paused' && this.input.pollGamepadMenu()) this.resume();
+      if (this.state !== 'paused') return;
+      const menu = this.input.pollGamepadMenu();
+      const procedural = this.input.pollGamepadProceduralEscape();
+      if (menu) this.resume();
+      else if (procedural) this.useProceduralEscape();
     }, 50);
   }
 
@@ -633,6 +639,12 @@ export class DreamGame {
       (this.state !== 'playing' && this.state !== 'paused')
     ) return;
     event.preventDefault();
+    this.useProceduralEscape();
+  };
+
+  private useProceduralEscape(): void {
+    if (this.nextDreamState !== 'failed') return;
+    if (this.state !== 'playing' && this.state !== 'paused') return;
     if (this.state === 'paused') this.resume();
     void this.advanceDream(true);
   };
@@ -642,9 +654,7 @@ export class DreamGame {
   };
 
   private onProceduralNextClick = (): void => {
-    if (this.nextDreamState !== 'failed') return;
-    if (this.state === 'paused') this.resume();
-    void this.advanceDream(true);
+    this.useProceduralEscape();
   };
 
   private onPointerLockChange = (): void => {

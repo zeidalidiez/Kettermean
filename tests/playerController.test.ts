@@ -13,6 +13,7 @@ const still: InputFrame = {
   pausePressed: false,
   nextDreamPressed: false,
   flashlightPressed: false,
+  proceduralEscapePressed: false,
 };
 
 const floor: ColliderBox = {

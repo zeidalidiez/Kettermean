@@ -352,6 +352,8 @@ export interface InputFrame {
   pausePressed: boolean;
   nextDreamPressed: boolean;
   flashlightPressed: boolean;
+  /** Edge-triggered left bumper. Enters the procedural room after an AI failure. */
+  proceduralEscapePressed: boolean;
 }
 
 export interface GenerationContext {
