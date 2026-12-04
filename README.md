@@ -6,9 +6,9 @@ Walk rooms that feel slightly wrong, then press **R** when you are ready for the
 
 ## Features
 
-- Three.js first-person rooms assembled from a curated all-3D catalog with 7,863 furniture, fixture, animal, and NPC assets across 1,044 model kinds
+- Three.js first-person rooms assembled from a curated all-3D catalog of 7,863 assets across 1,044 model kinds, spanning furniture, fixtures, decor, animals, NPCs, and anomalies. Four legacy portal records stay in the catalog and are not placed; room changes remain explicit
 - Fifteen semantic scene sets keep rooms visually coherent while reserving a small, curated budget for deliberate contradictions
-- Nine architecture systems ranging from tight chambers to 128-unit atriums, arenas, concourses, courtyards, causeways, fields, and basins
+- Nine architecture systems: chambers, colonnades, atriums, arenas, concourses, courtyards, causeways, fields, and basins. Human-scale floors span up to 128 units; monumental and colossal profiles grow beyond that
 - Seeded continuum and randomized dream modes
 - History-aware novelty across themes, layouts, scene conditions, lighting, shaders, moods, and room contents
 - Indoor chambers, vast open halls, and outdoor dreamscapes with procedural skies and horizons
@@ -91,7 +91,7 @@ The procedural catalog includes dense furniture arrangements, public-space fixtu
 | Global single flight | At most one generation runs at a time, even across different seeds |
 | Prefetch depth one | Only the exact next transition seed is warmed |
 | Explicit failure recovery | Provider failures do not advance silently; **R** retries the planned AI room and **O** deliberately uses its procedural version |
-| Provider-aware cache | Cache keys include provider, base URL, model, schema version, seed, and content/comfort flags |
+| Provider-aware cache | Cache keys include the `v30` schema prefix, provider, base URL, model, AI depth, graphics quality, seed, and gore/comfort flags. They are stored under `kettermean.roomCache.v28`; entries with an older key prefix are ignored |
 | Request timeout | Cloud calls abort after 90 seconds |
 | Session circuit breaker | Repeated provider errors pause automatic calls; a deliberate retry can restart the selected provider |
 | Session-only key | API keys use `sessionStorage`, never persistent `localStorage` or the build output |
@@ -127,7 +127,7 @@ WebLLM runs in a dedicated web worker so model loading and inference do not free
 | R / gamepad Y / touch Next | Enter the next ready dream, or retry after an AI failure |
 | O / recovery button | Explicitly use the planned procedural room after an AI failure |
 | F / gamepad X / touch Light | Toggle flashlight |
-| Escape / gamepad Menu / touch pause | Pause |
+| Escape / gamepad Menu / touch pause | Pause. Escape, Resume, or gamepad Menu continues the dream |
 
 The setup menu permits normal touch scrolling and browser zoom. Gameplay input disables page gestures only over the canvas and touch controls.
 
