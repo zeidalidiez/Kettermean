@@ -59,6 +59,7 @@ export class DreamGame {
   private nextDreamState: NextDreamState = 'instant';
   private lastNpcDialogue = '';
   private contextLost = false;
+  private pauseMenuPoll = 0;
   private readonly touchFirst: boolean;
 
   private readonly canvas: HTMLCanvasElement;
@@ -228,14 +229,19 @@ export class DreamGame {
     this.pausedAt = performance.now();
     this.stopLoop();
     this.input.setEnabled(false);
+    this.input.captureGamepadMenuHold();
+    this.startPauseMenuPoll();
     this.pauseMenu.classList.remove('hidden');
+    this.hideRecovery();
     (must('resume-btn') as HTMLButtonElement).focus({ preventScroll: true });
   }
 
   resume(): void {
     if (this.state !== 'paused') return;
+    this.stopPauseMenuPoll();
     this.state = 'playing';
     this.pauseMenu.classList.add('hidden');
+    if (this.nextDreamState === 'failed') this.aiRecovery.classList.remove('hidden');
     this.input.setEnabled(true);
     this.canvas.focus({ preventScroll: true });
     this.input.requestPointerLock();
@@ -243,6 +249,7 @@ export class DreamGame {
   }
 
   quitToMenu(): void {
+    this.stopPauseMenuPoll();
     this.runEpoch += 1;
     this.generator.endSession();
     this.state = 'menu';
@@ -262,6 +269,7 @@ export class DreamGame {
   }
 
   dispose(): void {
+    this.stopPauseMenuPoll();
     this.runEpoch += 1;
     this.generator.endSession();
     this.stopLoop();
@@ -503,14 +511,23 @@ export class DreamGame {
         this.roomWorld.update(dt, this.player.position);
         this.updateNearbyDialogue();
       }
-    } else if (this.state === 'paused') {
-      const frame = this.input.sample(dt);
-      // still allow nothing
-      void frame;
     }
 
     this.renderFrame(t / 1000);
     if (this.state === 'playing') this.raf = requestAnimationFrame(this.loop);
+  }
+
+  private startPauseMenuPoll(): void {
+    this.stopPauseMenuPoll();
+    this.pauseMenuPoll = window.setInterval(() => {
+      if (this.state === 'paused' && this.input.pollGamepadMenu()) this.resume();
+    }, 50);
+  }
+
+  private stopPauseMenuPoll(): void {
+    if (this.pauseMenuPoll === 0) return;
+    window.clearInterval(this.pauseMenuPoll);
+    this.pauseMenuPoll = 0;
   }
 
   private startLoop(): void {
@@ -667,7 +684,8 @@ export class DreamGame {
     this.hudAction.setAttribute('aria-disabled', String(state === 'pending'));
     if (state === 'failed') {
       this.aiRecoveryMessage.textContent = message || 'Retry the AI or explicitly use one procedural room.';
-      this.aiRecovery.classList.remove('hidden');
+      // The pause rail owns the screen. Showing the toast there covers Return and the control hints.
+      this.aiRecovery.classList.toggle('hidden', this.state === 'paused');
     } else {
       this.hideRecovery();
     }

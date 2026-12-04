@@ -26,6 +26,17 @@ export function isFlashlightKey(
   return event.code === 'KeyF' && !event.repeat;
 }
 
+/** Menu/Start is edge-triggered so holding the button cannot toggle pause twice. */
+export function gamepadMenuEdge(
+  pressed: boolean,
+  previouslyHeld: boolean,
+): { triggered: boolean; held: boolean } {
+  return {
+    triggered: pressed && !previouslyHeld,
+    held: pressed,
+  };
+}
+
 /**
  * Pointer Lock is desktop-only in several touch browsers, notably iPhone Safari.
  * A missing method must be treated as a supported input mode difference rather
@@ -140,6 +151,27 @@ export class InputManager {
     this.syncTouchVisibility();
   }
 
+  /**
+   * Edge-triggered Menu/Start press. Movement input is disabled while paused,
+   * so this stays available and lets the same button resume.
+   */
+  pollGamepadMenu(): boolean {
+    const pad = navigator.getGamepads?.()?.[0] ?? null;
+    if (!pad) {
+      this.gamepadPauseHeld = false;
+      return false;
+    }
+    const menu = gamepadMenuEdge(Boolean(pad.buttons[9]?.pressed), this.gamepadPauseHeld);
+    this.gamepadPauseHeld = menu.held;
+    return menu.triggered;
+  }
+
+  /** Remember a Menu/Start hold so the press that opened pause does not also close it. */
+  captureGamepadMenuHold(): void {
+    const pad = navigator.getGamepads?.()?.[0] ?? null;
+    this.gamepadPauseHeld = Boolean(pad?.buttons[9]?.pressed);
+  }
+
   requestPointerLock(): void {
     if (!this.enabled) return;
     const coarsePointer = window.matchMedia?.('(hover: none), (pointer: coarse)').matches;
@@ -188,9 +220,12 @@ export class InputManager {
         if (pad.buttons[0]?.pressed && !this.gamepadJumpHeld) jump = true;
         this.gamepadJumpHeld = Boolean(pad.buttons[0]?.pressed);
         if (pad.buttons[1]?.pressed) sprint = true;
-        const gamepadPause = Boolean(pad.buttons[9]?.pressed);
-        if (gamepadPause && !this.gamepadPauseHeld) this.pausePressed = true;
-        this.gamepadPauseHeld = gamepadPause;
+        const gamepadPause = gamepadMenuEdge(
+          Boolean(pad.buttons[9]?.pressed),
+          this.gamepadPauseHeld,
+        );
+        if (gamepadPause.triggered) this.pausePressed = true;
+        this.gamepadPauseHeld = gamepadPause.held;
         const gamepadNext = Boolean(pad.buttons[3]?.pressed);
         if (gamepadNext && !this.gamepadNextHeld) this.nextDreamPressed = true;
         this.gamepadNextHeld = gamepadNext;
